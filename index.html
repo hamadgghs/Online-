@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WHO'S ONLINE?</title>
 <style>
 *{box-sizing:border-box}
@@ -14,6 +14,11 @@ body{
 main{max-width:500px;margin:45px auto}
 h1{font-size:30px;letter-spacing:2px}
 .subtitle{color:#858b99;margin-bottom:30px}
+.header{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:20px
+}
+.live{color:#aaa;font-size:12px}
 .card{
  background:#151923;border:1px solid #292f3c;
  border-radius:17px;padding:20px;margin:14px 0;
@@ -31,35 +36,89 @@ h1{font-size:30px;letter-spacing:2px}
  margin-top:25px;padding:15px;background:#11151e;
  border-radius:12px;color:#858b99;font-size:13px;line-height:1.8
 }
+button{
+ background:#222a39;color:white;border:0;
+ padding:12px 18px;border-radius:10px;
+ margin-top:15px;font-size:14px
+}
 </style>
 </head>
 <body>
 <main>
-<h1>WHO'S ONLINE?</h1>
-<p class="subtitle">مراقبة حسابات Roblox</p>
-
-<div class="card">
- <div class="top">
-  <div class="name">Roblox</div>
-  <div class="platform">ACCOUNT 01</div>
+ <div class="header">
+  <div>
+   <h1>WHO'S ONLINE?</h1>
+   <p class="subtitle">مراقبة حسابات Roblox</p>
+  </div>
+  <div class="live">● LIVE UI</div>
  </div>
- <div class="username">@6l6ol6</div>
- <div class="status"><span class="dot"></span>بانتظار فحص الحالة</div>
-</div>
 
-<div class="card">
- <div class="top">
-  <div class="name">Roblox</div>
-  <div class="platform">ACCOUNT 02</div>
+ <div id="accounts">
+  <div class="card">جاري تحميل الحسابات...</div>
  </div>
- <div class="username">@i2asq</div>
- <div class="status"><span class="dot"></span>بانتظار فحص الحالة</div>
-</div>
 
-<div class="info">
-الحالة الحالية غير متصلة بمصدر Roblox بعد.
-هذه الواجهة لا تدّعي معرفة حالة الحسابات أو إرسال إشعارات حقيقية.
-</div>
+ <div class="info" id="info">
+  يتم تحميل قائمة الحسابات من ملف accounts.json.
+  فحص الحالة الحقيقية والإشعارات لم يتم تفعيلهما بعد.
+ </div>
+
+ <button onclick="loadAccounts()">تحديث القائمة</button>
 </main>
+
+<script>
+const container = document.getElementById("accounts");
+
+async function loadAccounts(){
+ try{
+  const response = await fetch("./accounts.json?t=" + Date.now());
+  if(!response.ok) throw new Error("تعذر تحميل الملف");
+
+  const data = await response.json();
+  container.innerHTML = "";
+
+  data.accounts.forEach((account,index)=>{
+   const card = document.createElement("div");
+   card.className = "card";
+
+   const top = document.createElement("div");
+   top.className = "top";
+
+   const name = document.createElement("div");
+   name.className = "name";
+   name.textContent = account.platform;
+
+   const number = document.createElement("div");
+   number.className = "platform";
+   number.textContent = "ACCOUNT " + String(index+1).padStart(2,"0");
+
+   top.append(name,number);
+
+   const username = document.createElement("div");
+   username.className = "username";
+   username.textContent = "@" + account.username;
+
+   const status = document.createElement("div");
+   status.className = "status";
+
+   const dot = document.createElement("span");
+   dot.className = "dot";
+
+   status.append(dot,document.createTextNode("بانتظار فحص الحالة"));
+   card.append(top,username,status);
+   container.appendChild(card);
+  });
+
+  document.getElementById("info").textContent =
+   "تم تحميل " + data.accounts.length +
+   " حسابات بنجاح. حالة الاتصال الحقيقية غير مفعّلة بعد.";
+
+ }catch(error){
+  container.textContent = "تعذر تحميل الحسابات. تأكد من نشر accounts.json.";
+ }
+}
+
+loadAccounts();
+setInterval(loadAccounts,60000);
+</script>
 </body>
 </html>
